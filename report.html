@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Отчёт по выпуску материала</title>
+  <style>
+    table { border-collapse: collapse; width: 60%; }
+    th, td { border: 1px solid #999; padding: 8px; text-align: center; }
+  </style>
+</head>
+<body>
+<nav>
+  <a href="index.html">Главная</a>
+  <a href="results.html">Результаты</a>
+  <a href="report.html">Отчёт</a>
+</nav>
+<h2>Отчёт по выпуску материала</h2>
+
+<table id="report-table" border="1">
+  <thead>
+    <tr><th>Материал</th><th>Количество</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Материал А</td><td>1500</td></tr>
+    <tr><td>Материал B</td><td>2300</td></tr>
+    <tr><td>Материал C</td><td>800</td></tr>
+  </tbody>
+</table>
+
+<br />
+<button onclick="downloadReport()">Скачать  Excel</button>
+
+<script src="https://unpkg.com/xlsx/dist/xlsx.full.min.js"></script>
+<script>
+  function downloadReport() {
+    // Получаем таблицу
+    const table = document.getElementById('report-table');
+    // Конвертируем таблицу в книгу Excel
+    const wb = XLSX.utils.table_to_book(table, { sheet: "Отчёт" });
+    // Сохраняем файл
+    XLSX.writeFile(wb, 'otschet_materialov.xlsx');
+  }
+</script>
+
+</body>
+
+</html>

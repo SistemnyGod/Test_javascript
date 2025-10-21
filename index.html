@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ru">
+git remote add origin https://github.com/SistemnyGod/Test_javascript.git
+git branch -M main
+git push -u origin main
+<head>
+  <meta charset="UTF-8" />
+  <title>Главная страница</title>
+</head>
+<body>
+  <nav>
+  <a href="index.html">Главная</a>
+  <a href="results.html">Результаты</a>
+  <a href="report.html">Отчёт</a>
+</nav>
+  <h2>Переход к странице</h2>
+  <select id="page-select">
+    <option value="">--Выберите страницу--</option>
+    <option value="results.html">Результаты</option>
+    <option value="report.html">Отчёт</option>
+  </select>
+  <button onclick="goToPage()">Перейти</button>
+
+  <script>
+    function goToPage() {
+      const page = document.getElementById('page-select').value;
+      if (!page) {
+        alert('Выберите страницу');
+        return;
+      }
+      window.location.href = page;
+    }
+  </script>
+</body>
+<!-- Навигационная панель -->
+
+</html>

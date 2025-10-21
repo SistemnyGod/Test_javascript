@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Результаты</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+    }
+    nav {
+      background: #eee;
+      padding: 10px;
+      margin-bottom: 20px;
+    }
+    nav a {
+      margin-right: 15px;
+      text-decoration: none;
+      color: #333;
+    }
+    nav a:hover {
+      text-decoration: underline;
+    }
+
+    .container {
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+    }
+    #data-table {
+      border-collapse: collapse;
+      width: 7cm;
+      max-height: 15cm;
+      overflow-y: auto;
+      display: block;
+      border: 1px solid #999;
+      font-size: 14px;
+    }
+    #data-table th, #data-table td {
+      border: 1px solid #999;
+      padding: 6px;
+      text-align: center;
+    }
+    #data-table td {
+      cursor: pointer;
+    }
+
+    #chart-container {
+      width: 15cm;
+      height: 15cm;
+    }
+    #chart {
+      /* Canvas растянут по размеру контейнера */
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    button {
+      margin: 4px;
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html">Главная</a>
+  <a href="results.html">Результаты</a>
+  <a href="report.html">Отчёт</a>
+</nav>
+
+<h2>Редактируемая таблица: Материалы и Состав</h2>
+
+<button onclick="addRow()">Добавить строку</button>
+<button onclick="removeRow()">Удалить последнюю строку</button>
+<button onclick="addColumn()">Добавить столбец</button>
+<button onclick="removeColumn()">Удалить последний столбец</button>
+
+<div class="container">
+  <table id="data-table" contenteditable="true">
+    <thead>
+      <tr>
+        <th>Материал</th>
+        <th>Состав</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Материал A</td>
+        <td>10</td>
+      </tr>
+      <tr>
+        <td>Материал B</td>
+        <td>15</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div id="chart-container">
+    <canvas id="chart"></canvas>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const table = document.getElementById('data-table');
+  const ctx = document.getElementById('chart').getContext('2d');
+
+  const myChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: [],
+      datasets: [{
+        label: 'Значения',
+        data: [],
+        backgroundColor: 'rgba(75, 192, 192, 0.6)'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: { beginAtZero: true }
+      }
+    }
+  });
+
+  function updateChartFromTable() {
+    let labels = [];
+    let data = [];
+    for (let row of table.tBodies[0].rows) {
+      let label = row.cells[0].textContent.trim();
+      let value = parseFloat(row.cells[1]?.textContent);
+      if (label && !isNaN(value)) {
+        labels.push(label);
+        data.push(value);
+      }
+    }
+    myChart.data.labels = labels;
+    myChart.data.datasets[0].data = data;
+    myChart.update();
+  }
+
+  table.addEventListener('input', updateChartFromTable);
+
+  updateChartFromTable();
+
+  function addRow() {
+    const tbody = table.tBodies[0];
+    const newRow = tbody.insertRow();
+    for (let i = 0; i < table.tHead.rows[0].cells.length; i++) {
+      const newCell = newRow.insertCell();
+      newCell.textContent = i === 1 ? '0' : '...';
+    }
+    updateChartFromTable();
+  }
+
+  function removeRow() {
+    const tbody = table.tBodies[0];
+    if (tbody.rows.length > 0) {
+      tbody.deleteRow(tbody.rows.length - 1);
+      updateChartFromTable();
+    }
+  }
+
+  function addColumn() {
+    const headRow = table.tHead.rows[0];
+    const newColIndex = headRow.cells.length;
+    const newHeader = document.createElement('th');
+    newHeader.textContent = `Столбец ${newColIndex + 1}`;
+    headRow.appendChild(newHeader);
+
+    for (let row of table.tBodies[0].rows) {
+      const newCell = row.insertCell();
+      newCell.textContent = '...';
+    }
+    updateChartFromTable();
+  }
+
+  function removeColumn() {
+    const headRow = table.tHead.rows[0];
+    const colCount = headRow.cells.length;
+    if (colCount <= 2) {
+      alert('Нельзя удалить первые два столбца');
+      return;
+    }
+    headRow.deleteCell(colCount - 1);
+    for (let row of table.tBodies[0].rows) {
+      row.deleteCell(colCount - 1);
+    }
+    updateChartFromTable();
+  }
+</script>
+
+</body>
+</html>
